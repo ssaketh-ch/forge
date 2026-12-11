@@ -1082,6 +1082,16 @@ def test_owner_chain_checks_controller_uids_not_labels_or_name_prefix(monkeypatc
     assert not waiter.owned_by(pod, "root", "target")
 
 
+def test_llmisvc_prefers_primary_url_over_multiple_addresses():
+    primary = _manifest("LLMInferenceService")
+    url = "https://gateway.example/target/authored"
+    primary["status"] = {
+        "url": url,
+        "addresses": [{"url": "https://gateway.example/"}, {"url": url}],
+    }
+    assert waiter._status_endpoint(primary) == url
+
+
 @pytest.mark.parametrize("kind", ["InferenceService", "LLMInferenceService"])
 def test_controller_url_is_not_repaired_or_given_a_guessed_port(kind):
     primary = _manifest(kind)

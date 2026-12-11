@@ -123,7 +123,9 @@ def _status_endpoint(primary: dict) -> str | None:
         urls = [status.get("url")]
     elif primary["kind"] == "LLMInferenceService":
         address = status.get("address")
-        if isinstance(address, dict) and address.get("url"):
+        if status.get("url"):
+            urls = [status["url"]]
+        elif isinstance(address, dict) and address.get("url"):
             urls = [address["url"]]
         else:
             urls = [
